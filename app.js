@@ -114,6 +114,13 @@ async function demoApi(path, options) {
     localStorage.setItem('baekhwago-preview', JSON.stringify(records));
     return saved;
   }
+  if (url.pathname === '/api/day/ensure' && options?.method === 'POST') {
+    const { date } = JSON.parse(options.body);
+    const saved = records[date] || { date, exists: true, revision: String(Date.now()), houses: Array.from({ length: 5 }, (_, i) => ({ house: i + 1 })), shipments: [] };
+    records[date] = saved;
+    localStorage.setItem('baekhwago-preview', JSON.stringify(records));
+    return saved;
+  }
   if (url.pathname === '/api/day') {
     const date = url.searchParams.get('date');
     return existing[date] || { date, exists: false, revision: null, houses: Array.from({ length: 5 }, (_, i) => ({ house: i + 1 })), shipments: [] };
@@ -210,8 +217,15 @@ async function loadDay() {
     setEditMode(false);
     message('status', '불러오는 중...');
     const requestedDate = $('date').value;
-    const data = await api(`/api/day?date=${encodeURIComponent(requestedDate)}`);
+    let data = await api(`/api/day?date=${encodeURIComponent(requestedDate)}`);
     if (requestedDate !== $('date').value) return;
+    const wasMissing = !data.exists;
+    if (wasMissing) {
+      data = await api('/api/day/ensure', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: requestedDate }) });
+      if (requestedDate !== $('date').value) return;
+      const badge = document.querySelector(`.dayItem[data-date="${requestedDate}"] .dayBadge`);
+      if (badge) { badge.textContent = '일지 생성됨'; badge.classList.add('hasRecord'); }
+    }
     dayState = data;
     for (const name of ['weather','outsideTemperature','humidity','currentTemperature','minTemperature','maxTemperature','notes']) $(name).value = data[name] ?? '';
     renderHouses(data.houses);
@@ -222,11 +236,11 @@ async function loadDay() {
     const parsed = new Date(`${data.date}T00:00:00Z`);
     $('dayTitle').textContent = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'full', timeZone: 'UTC' }).format(parsed);
     $('heroDate').textContent = `${data.date.slice(0, 4)}.${data.date.slice(5, 7)}.${data.date.slice(8, 10)}`;
-    $('daySubtitle').textContent = data.exists ? (isDemo ? '화면 확인용 예시 일지입니다.' : 'Google Sheets의 최신 일지 내용입니다.') : '아직 기록이 없습니다. 새 기록을 작성할 수 있습니다.';
+    $('daySubtitle').textContent = isDemo ? '화면 확인용 예시 일지입니다.' : 'Google Sheets의 최신 일지 내용입니다.';
     renderDayTotals();
     setEditMode(false);
-    message('status', data.exists ? (isDemo ? '이 브라우저에 저장된 예시 기록을 불러왔습니다.' : '최신 기록을 불러왔습니다.') : (isDemo ? '작성 전입니다. 미리보기 기록을 작성할 수 있습니다.' : '작성 전입니다. 첫 저장 시 날짜별 시트 탭이 자동 생성됩니다.'));
-    if (!data.exists && data.date === localDate) {
+    message('status', wasMissing ? (isDemo ? '미리보기 날짜 일지를 만들었습니다.' : '날짜별 Google Sheets 탭을 자동 생성했습니다.') : (isDemo ? '이 브라우저에 저장된 예시 기록을 불러왔습니다.' : '최신 기록을 불러왔습니다.'));
+    if (wasMissing && data.date === localDate) {
       try {
         const forecast = await api(`/api/weather?date=${encodeURIComponent(data.date)}`);
         if (dayState !== data) return;
