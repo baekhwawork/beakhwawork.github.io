@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>백화 영농일지</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap header">
+      <div><strong>농업회사법인 백화</strong><span>영농일지</span></div>
+      <nav><button id="tabDay" class="active">하루 기록</button><button id="tabSummary">집계</button></nav>
+    </div>
+  </header>
+  <div id="demoNotice" class="demoNotice" hidden>화면 미리보기 · 여기에 입력한 내용은 이 브라우저에만 저장됩니다. Google Sheets와의 연결은 Cloudflare 배포 후 활성화됩니다.</div>
+  <main class="wrap pageLayout">
+    <aside id="daySidebar" class="sidebar" aria-label="날짜별 영농일지">
+      <div class="sidebarHeader"><span class="eyebrow">FARM JOURNAL</span><h2>날짜별 일지</h2><p>날짜를 누르면 시트의 최신 기록을 읽습니다.</p></div>
+      <div class="sidebarMonth"><button id="prevMonth" aria-label="이전 달">‹</button><label class="srOnly" for="listYear">연도</label><select id="listYear"></select><label class="srOnly" for="listMonth">월</label><select id="listMonth"></select><button id="nextMonth" aria-label="다음 달">›</button></div>
+      <div id="daysStatus" class="daysStatus" role="status"></div>
+      <div id="dayList" class="dayList"></div>
+      <div class="sidebarFoot"><span class="dot recorded"></span> 기록 있음 <span class="dot empty"></span> 작성 전</div>
+    </aside>
+    <section id="dayView" class="contentView">
+      <input id="date" type="hidden">
+      <div class="topline"><div><span class="eyebrow">DAILY RECORD</span><h1 id="dayTitle">하루 기록</h1><p id="daySubtitle">1~5동의 작업과 수확, 출고 내역</p></div><div class="controls"><button id="loadDay" class="secondary">새로고침</button><button id="editDay" class="primary">수정</button></div></div>
+      <div id="status" role="status"></div>
+      <div class="dayHero"><div><span>선택한 날짜</span><strong id="heroDate">—</strong></div><div><span>수확량</span><strong id="heroHarvest">0 kg</strong></div><div><span>출고량</span><strong id="heroShipped">0 kg</strong></div><div><span>판매금액</span><strong id="heroSales">0 원</strong></div></div>
+      <div class="card">
+        <h2>날씨와 외기</h2>
+        <div class="grid weather">
+          <label>날씨<input id="weather" placeholder="맑음"></label>
+          <label>외기온 기록<input id="outsideTemperature" placeholder="예: -14~1℃"></label>
+          <label>습도 기록<input id="humidity" placeholder="예: 20~80%"></label>
+          <label>현재 기온(°C)<input id="currentTemperature" type="number" step="0.1"></label>
+          <label>최저 기온(°C)<input id="minTemperature" type="number" step="0.1"></label>
+          <label>최고 기온(°C)<input id="maxTemperature" type="number" step="0.1"></label>
+        </div>
+      </div>
+      <div class="card"><h2>동별 작업과 수확</h2><div id="houses"></div></div>
+      <div class="card"><div class="sectionHeading"><h2>출고와 판매</h2><button id="addShipment" class="secondary">내역 추가</button></div><div id="shipments"></div></div>
+      <div class="card"><label>참고 사항<textarea id="notes" rows="3"></textarea></label></div>
+      <div class="actions"><a id="sheetLink" target="_blank" rel="noopener" hidden>Google Sheets에서 보기 ↗</a><button id="cancelEdit" class="secondary" hidden>취소</button><button id="saveDay" class="primary" hidden>수정 내용 저장</button></div>
+    </section>
+    <section id="summaryView" class="contentView" hidden>
+      <div class="topline"><div><h1>생산 집계</h1><p>Google Sheets의 최신 집계값을 조회합니다.</p></div><div class="controls"><input id="year" type="number" min="2025" max="2100" value="2026"><select id="month"><option value="">연간</option></select><button id="loadSummary">조회</button></div></div>
+      <div id="summaryStatus" role="status"></div>
+      <div id="totals" class="totals"></div>
+      <div class="card"><h2>동별 수확량</h2><div id="houseChart"></div></div>
+      <div class="card"><h2>기록 내역</h2><div class="tableScroll"><table><thead><tr><th>날짜</th><th>동</th><th>회전</th><th>생육단계</th><th>수확(kg)</th><th>출고(kg)</th><th>판매금액(원)</th><th>작업내용</th></tr></thead><tbody id="summaryRows"></tbody></table></div></div>
+    </section>
+  </main>
+</body>
+</html>
