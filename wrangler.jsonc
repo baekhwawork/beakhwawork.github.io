@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "baekhwago-log",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "triggers": {
+    "crons": ["5 15 * * *"]
+  },
+  "vars": {
+    "ALLOWED_EMAIL": "baeckhwago@gmail.com",
+    "KMA_NX": "65",
+    "KMA_NY": "125"
+  }
+}
