@@ -41,5 +41,6 @@
 .houseTitle{color:#327359}
 .actions{position:sticky;bottom:0;background:#f4f7f6;padding:13px 0;z-index:3}
 .actions a{margin-right:auto}
+@media(max-width:1350px){.shipment{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1000px){.pageLayout{grid-template-columns:215px minmax(0,1fr);gap:18px}.sidebarMonth{grid-template-columns:28px 1fr 65px 28px;padding-left:8px;padding-right:8px}.dayHero strong{font-size:17px}.houseGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.shipment{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.pageLayout{display:block}.sidebar{position:static;margin-bottom:20px}.sidebarHeader{padding:15px 16px}.sidebarHeader p{display:none}.sidebarMonth{grid-template-columns:34px 1fr 80px 34px}.dayList{min-height:0;max-height:none;display:flex;overflow-x:auto;gap:5px;padding:0 8px 10px}.dayItem{min-width:78px;display:block;text-align:center;padding:9px 7px;border:1px solid #e3ebe7}.dayItem.selected{box-shadow:inset 0 3px #4a9b77}.dayBadge{display:block;margin-top:4px}.sidebarFoot{display:none}.dayHero{grid-template-columns:repeat(2,minmax(0,1fr))}.dayHero>div{padding:13px}.topline h1{font-size:22px}.actions{padding-bottom:18px}}

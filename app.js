@@ -222,10 +222,10 @@ async function loadDay() {
     const parsed = new Date(`${data.date}T00:00:00Z`);
     $('dayTitle').textContent = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'full', timeZone: 'UTC' }).format(parsed);
     $('heroDate').textContent = `${data.date.slice(0, 4)}.${data.date.slice(5, 7)}.${data.date.slice(8, 10)}`;
-    $('daySubtitle').textContent = data.exists ? 'Google Sheets의 최신 일지 내용입니다.' : '아직 기록이 없습니다. 새 기록을 작성할 수 있습니다.';
+    $('daySubtitle').textContent = data.exists ? (isDemo ? '화면 확인용 예시 일지입니다.' : 'Google Sheets의 최신 일지 내용입니다.') : '아직 기록이 없습니다. 새 기록을 작성할 수 있습니다.';
     renderDayTotals();
     setEditMode(false);
-    message('status', data.exists ? '최신 기록을 불러왔습니다.' : '작성 전입니다. 첫 저장 시 날짜별 시트 탭이 자동 생성됩니다.');
+    message('status', data.exists ? (isDemo ? '이 브라우저에 저장된 예시 기록을 불러왔습니다.' : '최신 기록을 불러왔습니다.') : (isDemo ? '작성 전입니다. 미리보기 기록을 작성할 수 있습니다.' : '작성 전입니다. 첫 저장 시 날짜별 시트 탭이 자동 생성됩니다.'));
     if (!data.exists && data.date === localDate) {
       try {
         const forecast = await api(`/api/weather?date=${encodeURIComponent(data.date)}`);
@@ -258,7 +258,7 @@ async function saveDay() {
     if (selected) { selected.querySelector('.dayBadge').textContent = '기록 있음'; selected.querySelector('.dayBadge').classList.add('hasRecord'); }
     renderDayTotals();
     setEditMode(false);
-    message('status', 'Google Sheets에 저장했습니다.');
+    message('status', isDemo ? '이 브라우저에 미리보기 내용을 저장했습니다.' : 'Google Sheets에 저장했습니다.');
   } catch (error) { message('status', error.message, true); }
   finally { $('saveDay').disabled = false; }
 }
